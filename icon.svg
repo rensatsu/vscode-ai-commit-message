@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="AI Commit Message">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4f46e5"/>
+      <stop offset="0.55" stop-color="#6d28d9"/>
+      <stop offset="1" stop-color="#9333ea"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.3" cy="0.16" r="0.95">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect x="0" y="0" width="512" height="512" rx="112" ry="112" fill="url(#bg)"/>
+  <rect x="0" y="0" width="512" height="512" rx="112" ry="112" fill="url(#glow)"/>
+
+  <!-- commit graph -->
+  <path d="M74 352 H438" stroke="#ffffff" stroke-width="30" stroke-linecap="round" fill="none"/>
+  <circle cx="256" cy="352" r="64" fill="#ffffff"/>
+
+  <!-- ai sparkle -->
+  <path d="M356 88
+           C368 154 378 164 444 176
+           C378 188 368 198 356 264
+           C344 198 334 188 268 176
+           C334 164 344 154 356 88 Z"
+        fill="#ffffff"/>
+</svg>

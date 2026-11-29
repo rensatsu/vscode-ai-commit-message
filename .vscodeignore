@@ -1,0 +1,10 @@
+.gitignore
+.gitattributes
+.vscode/**
+.vscode-test/**
+node_modules/**
+test/**
+**/*.map
+*.vsix
+packaging/**
+icon-*.png

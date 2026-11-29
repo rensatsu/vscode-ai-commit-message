@@ -1,0 +1,105 @@
+{
+  "name": "ai-commit-message",
+  "displayName": "AI Commit Message",
+  "description": "Generate a Conventional Commit message for staged or unstaged changes using any OpenAI-compatible API.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rensatsu/vscode-ai-commit-message.git"
+  },
+  "bugs": {
+    "url": "https://github.com/rensatsu/vscode-ai-commit-message/issues"
+  },
+  "homepage": "https://github.com/rensatsu/vscode-ai-commit-message#readme",
+  "version": "0.2.0",
+  "publisher": "rensatsu",
+  "license": "MIT",
+  "icon": "icon.png",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "SCM Providers",
+    "Other"
+  ],
+  "keywords": [
+    "git",
+    "commit",
+    "commit message",
+    "openai",
+    "llm"
+  ],
+  "activationEvents": [
+    "onCommand:aiCommitMessage.generate"
+  ],
+  "main": "./src/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "aiCommitMessage.generate",
+        "title": "Generate Commit Message with AI",
+        "category": "AI Commit Message",
+        "icon": "$(sparkle)"
+      }
+    ],
+    "menus": {
+      "scm/title": [
+        {
+          "command": "aiCommitMessage.generate",
+          "when": "scmProvider == git",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "AI Commit Message",
+      "properties": {
+        "aiCommitMessage.apiUrl": {
+          "type": "string",
+          "default": "https://api.openai.com/v1/chat/completions",
+          "scope": "resource",
+          "markdownDescription": "Full OpenAI-compatible endpoint URL, including the API path. Examples:\n- `https://api.openai.com/v1/chat/completions`\n- `https://api.openai.com/v1/responses`\n- `https://api.deepseek.com/v1/chat/completions`\n- `https://openrouter.ai/api/v1/chat/completions`\n\nEndpoints whose path ends with `/responses` use the OpenAI Responses API shape (`instructions` + `input`); everything else uses `messages`."
+        },
+        "aiCommitMessage.apiKey": {
+          "type": "string",
+          "default": "",
+          "scope": "resource",
+          "markdownDescription": "API key sent as `Authorization: Bearer <key>`. Leave empty if you supply authentication yourself via **Additional Headers**."
+        },
+        "aiCommitMessage.model": {
+          "type": "string",
+          "default": "gpt-4o-mini",
+          "scope": "resource",
+          "description": "Model name sent in the request body. Can be overridden from Additional Params."
+        },
+        "aiCommitMessage.additionalParams": {
+          "type": "string",
+          "default": "{}",
+          "scope": "resource",
+          "editPresentation": "multilineText",
+          "markdownDescription": "Extra JSON merged into the request body, e.g. `{\"temperature\": 0.2}` or `{\"reasoning\": {\"effort\": \"low\"}}` for the Responses API, or `{\"reasoning_effort\": \"low\"}` for DeepSeek. Keys here override the generated defaults, including `model`."
+        },
+        "aiCommitMessage.extraHeaders": {
+          "type": "object",
+          "default": {},
+          "scope": "resource",
+          "markdownDescription": "Extra HTTP headers, e.g. `{\"api-key\": \"...\"}` for Azure OpenAI. When a header named `Authorization` or `api-key` is present, the API key setting is not used for authentication."
+        },
+        "aiCommitMessage.maxDiffChars": {
+          "type": "number",
+          "default": 120000,
+          "minimum": 1000,
+          "scope": "resource",
+          "description": "Maximum number of diff characters sent to the API. Longer diffs are truncated."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "check": "node --check src/extension.js && node --check src/api.js && node --check src/git-changes.js && node --check src/commit-message.js",
+    "test": "node --test test/*.test.js",
+    "package": "vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "^3.6.2"
+  }
+}
