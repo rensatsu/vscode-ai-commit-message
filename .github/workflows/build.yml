@@ -1,0 +1,65 @@
+name: Build
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: ${{ !contains(github.event.head_commit.message, '[skip ci]') }}
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Check syntax
+        run: npm run check
+
+      - name: Test
+        run: npm test
+
+      - name: Package
+        run: npx --yes @vscode/vsce package --no-dependencies
+
+      # Tansu needs a higher version on every upload, but VS Code only accepts
+      # three parts, so the run number is not written into the .vsix.
+      - name: Get Tansu version
+        id: version
+        run: echo "version=$(node -p 'require("./package.json").version').${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: vsix
+          path: "*.vsix"
+          if-no-files-found: error
+
+  # Separate job, so that only it can request an OIDC token.
+  upload:
+    needs: build
+    if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/master' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: vsix
+
+      - uses: rensatsu/tansu-action@master
+        with:
+          server: https://tansu.rensatsu.com
+          app: vscode-ai-commit-message
+          platform: other
+          version: ${{ needs.build.outputs.version }}
+          files: "*.vsix"
